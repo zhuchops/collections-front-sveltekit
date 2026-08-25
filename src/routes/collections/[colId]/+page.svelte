@@ -15,7 +15,7 @@
     description: string;
   };
 
-  let id = $derived(Number(page.params.id));
+  let id = $derived(Number(page.params.colId));
 
   let collection = $state<Collection>();
   let cards = $state<CardData[]>([]);
@@ -62,26 +62,14 @@
   onMount(async () => {
     loading = true;
     try {
-      loadCollection();
-      loadCards();
+      await loadCollection();
+      await loadCards();
     } catch {
       error = 'Something went wrong';
     } finally {
       loading = false;
     }
   });
-
-  async function deleteCard(cardId: number) {
-    await fetch(`http://localhost:8080/api/users/me/collections/${id}/cards/${cardId}`, {
-      method: 'DELETE',
-      credentials: 'include'
-    });
-
-    cards = cards.filter((card) => card.id === cardId);
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async function updateCard(cardId: number, title: string, description: string) {}
 
   async function startAdding() {
     adding = true;
@@ -157,18 +145,7 @@
       <p>{inlineError}</p>
     {/if}
     {#each cards as card (card.id)}
-      <Card
-        colId={collection.id}
-        id={card.id}
-        title={card.title}
-        description={card.description}
-        onDelete={() => {
-          deleteCard(card.id);
-        }}
-        onUpdate={(title, description) => {
-          updateCard(card.id, title, description);
-        }}
-      />
+      <Card colId={collection.id} id={card.id} title={card.title} description={card.description} />
     {/each}
   {:else}
     <h1>Collection not found</h1>
